@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8083}
+
+spring:
+  application:
+    name: connection-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:connection_db}}
+    username: ${SPRING_DATASOURCE_USERNAME:${PGUSER:postgres}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${PGPASSWORD:postgres123}}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+eureka:
+  client:
+    register-with-eureka: ${EUREKA_ENABLED:true}
+    fetch-registry: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:SphereUniversityNetworkingPlatformSuperSecretKey2026ForJWTSigningMustBeLongEnough}
+  services:
+    notification-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}

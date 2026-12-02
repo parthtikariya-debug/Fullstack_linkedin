@@ -1,0 +1,111 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:*"
+              - "http://127.0.0.1:*"
+              - "https://*.vercel.app"
+              - "${FRONTEND_URL:https://*.vercel.app}"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        - id: user-service
+          uri: ${USER_SERVICE_URI:lb://USER-SERVICE}
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=1
+
+        - id: auth-service
+          uri: ${USER_SERVICE_URI:lb://USER-SERVICE}
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=1
+
+        - id: university-service
+          uri: ${USER_SERVICE_URI:lb://USER-SERVICE}
+          predicates:
+            - Path=/api/universities/**
+          filters:
+            - StripPrefix=1
+
+        - id: admin-service
+          uri: ${USER_SERVICE_URI:lb://USER-SERVICE}
+          predicates:
+            - Path=/api/admin/**
+          filters:
+            - StripPrefix=1
+
+        - id: post-service
+          uri: ${POST_SERVICE_URI:lb://POST-SERVICE}
+          predicates:
+            - Path=/api/posts/**
+          filters:
+            - StripPrefix=1
+
+        - id: job-service
+          uri: ${POST_SERVICE_URI:lb://POST-SERVICE}
+          predicates:
+            - Path=/api/jobs/**
+          filters:
+            - StripPrefix=1
+
+        - id: event-service
+          uri: ${POST_SERVICE_URI:lb://POST-SERVICE}
+          predicates:
+            - Path=/api/events/**
+          filters:
+            - StripPrefix=1
+
+        - id: upload-service
+          uri: ${POST_SERVICE_URI:lb://POST-SERVICE}
+          predicates:
+            - Path=/api/uploads/**
+          filters:
+            - StripPrefix=1
+
+        - id: connection-service
+          uri: ${CONNECTION_SERVICE_URI:lb://CONNECTION-SERVICE}
+          predicates:
+            - Path=/api/connections/**
+          filters:
+            - StripPrefix=1
+
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URI:lb://NOTIFICATION-SERVICE}
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - StripPrefix=1
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    register-with-eureka: ${EUREKA_ENABLED:true}
+    fetch-registry: ${EUREKA_ENABLED:true}
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

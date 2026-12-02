@@ -1,0 +1,176 @@
+databases:
+  - name: sphere-db
+    plan: free
+    databaseName: sphere_db
+    user: sphere_user
+
+services:
+  - type: web
+    name: sphere-user-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SERVICE_DIR
+        value: user-service
+      - key: EUREKA_ENABLED
+        value: "false"
+      - key: APP_JWT_SECRET
+        generateValue: true
+      - key: NOTIFICATION_SERVICE_URL
+        value: https://sphere-notification-service.onrender.com
+      - key: POST_SERVICE_URL
+        value: https://sphere-post-service.onrender.com
+      - key: PGHOST
+        fromDatabase:
+          name: sphere-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: sphere-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: sphere-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: sphere-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: sphere-db
+          property: password
+
+  - type: web
+    name: sphere-post-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SERVICE_DIR
+        value: post-service
+      - key: EUREKA_ENABLED
+        value: "false"
+      - key: APP_JWT_SECRET
+        sync: false
+      - key: USER_SERVICE_URL
+        value: https://sphere-user-service.onrender.com
+      - key: CONNECTION_SERVICE_URL
+        value: https://sphere-connection-service.onrender.com
+      - key: NOTIFICATION_SERVICE_URL
+        value: https://sphere-notification-service.onrender.com
+      - key: PGHOST
+        fromDatabase:
+          name: sphere-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: sphere-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: sphere-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: sphere-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: sphere-db
+          property: password
+
+  - type: web
+    name: sphere-connection-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SERVICE_DIR
+        value: connection-service
+      - key: EUREKA_ENABLED
+        value: "false"
+      - key: APP_JWT_SECRET
+        sync: false
+      - key: NOTIFICATION_SERVICE_URL
+        value: https://sphere-notification-service.onrender.com
+      - key: PGHOST
+        fromDatabase:
+          name: sphere-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: sphere-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: sphere-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: sphere-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: sphere-db
+          property: password
+
+  - type: web
+    name: sphere-notification-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SERVICE_DIR
+        value: notification-service
+      - key: EUREKA_ENABLED
+        value: "false"
+      - key: APP_JWT_SECRET
+        sync: false
+      - key: PGHOST
+        fromDatabase:
+          name: sphere-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: sphere-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: sphere-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: sphere-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: sphere-db
+          property: password
+
+  - type: web
+    name: sphere-api-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: SERVICE_DIR
+        value: api-gateway
+      - key: EUREKA_ENABLED
+        value: "false"
+      - key: USER_SERVICE_URI
+        value: https://sphere-user-service.onrender.com
+      - key: POST_SERVICE_URI
+        value: https://sphere-post-service.onrender.com
+      - key: CONNECTION_SERVICE_URI
+        value: https://sphere-connection-service.onrender.com
+      - key: NOTIFICATION_SERVICE_URI
+        value: https://sphere-notification-service.onrender.com
+      - key: FRONTEND_URL
+        value: https://*.vercel.app
